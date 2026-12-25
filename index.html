@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1430">
+<meta name="robots" content="noindex, nofollow">
+<title>Январский календарь</title>
+<style>
+:root{
+  --night:#0a1430; --dusk:#2b4a7c; --wall:#18213f; --edge:#2c3963;
+  --glow:#ffd88c; --amber:#a8763a; --snow:#eef4ff; --mist:#b9c8e6;
+  --win-h:clamp(46px,7.6vh,70px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--night)}
+body{
+  font-family:Georgia,"Noto Serif","Times New Roman",serif;color:var(--snow);
+  min-height:100vh;min-height:100dvh;overflow-x:hidden;
+  background:linear-gradient(var(--night),#162a55 55%,var(--dusk)) fixed;
+  display:flex;flex-direction:column;
+}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+header{text-align:center;padding:calc(14px + env(safe-area-inset-top)) 16px 4px}
+h1{font-size:23px;font-weight:400;line-height:1.2}
+#status{font-size:15px;color:var(--mist);margin-top:4px;min-height:20px}
+
+.house{width:min(92vw,430px);margin:auto auto 0;position:relative}
+.roof{position:relative;height:clamp(92px,15vh,124px)}
+.roof svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.roof .win{position:absolute;left:50%;bottom:6px;width:58px;height:58px;margin-left:-29px;border-radius:50%}
+.wall{
+  background:var(--wall);border:solid var(--edge);border-width:0 2px;
+  margin:0 5%;padding:20px 10px 16px;position:relative;
+  display:grid;grid-template-columns:repeat(5,1fr);gap:9px 8px;
+}
+.garland{position:absolute;left:0;top:-3px;width:100%;height:20px;overflow:visible}
+.garland circle{animation:blink 3.2s ease-in-out infinite}
+.garland circle:nth-of-type(3n){animation-delay:-1s}
+.garland circle:nth-of-type(3n+1){animation-delay:-2.1s}
+@keyframes blink{50%{opacity:.35}}
+
+.win{
+  position:relative;height:var(--win-h);border:3px solid #0d142c;border-radius:5px 5px 2px 2px;
+  font:inherit;font-size:20px;color:#1c1206;cursor:pointer;
+  background:var(--amber);
+  box-shadow:0 4px 0 -1px var(--snow);
+  transition:background .9s,box-shadow .9s,color .9s;
+}
+.win:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.win.ready{
+  background:radial-gradient(circle at 50% 65%,#fff3d0,var(--glow) 60%,#eeb458);
+  box-shadow:0 4px 0 -1px var(--snow),0 0 16px rgba(255,205,115,.65);
+}
+.win.today{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 4px 0 -1px var(--snow),0 0 32px 7px rgba(255,216,140,.95)}}
+.win.open{background:#0f1833;color:var(--glow);font-size:22px;padding-top:9px;box-shadow:0 4px 0 -1px #aebddb}
+.win small{position:absolute;top:1px;left:4px;font-size:11px;color:var(--mist)}
+.roof .win small{left:0;right:0;top:0}
+.win.no{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+
+.ground{
+  position:sticky;bottom:0;z-index:3;background:var(--snow);color:#1b2a50;
+  border-radius:50% 50% 0 0/16px 16px 0 0;
+  padding:15px 8px calc(12px + env(safe-area-inset-bottom));
+  box-shadow:0 -6px 24px rgba(10,20,48,.35);
+}
+.line{display:flex;justify-content:center;gap:2px;margin-top:4px}
+.slot{
+  width:min(5.3vw,24px);height:26px;border-bottom:2px solid #a9b8d6;
+  text-align:center;font-size:min(4.2vw,17px);line-height:25px;font-weight:700;color:#a3262b;
+}
+.slot.gap{border:0;width:min(3vw,13px)}
+.slot.mark{border:0;width:8px}
+.slot.new{animation:drop .8s cubic-bezier(.2,1.5,.4,1)}
+@keyframes drop{from{transform:translateY(-60px) scale(2);opacity:0}}
+
+#card{
+  position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:24px;background:radial-gradient(circle at 50% 42%,rgba(72,82,120,.96),rgba(10,20,48,.98) 62%);
+}
+#card.show{display:flex;animation:fade .5s}
+@keyframes fade{from{opacity:0}}
+#date{font-size:20px;color:var(--mist)}
+#letter{
+  font-size:min(56vw,250px);line-height:1.12;color:var(--glow);
+  text-shadow:0 0 45px rgba(255,205,115,.75);animation:rise 1.3s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes rise{from{transform:scale(.25);opacity:0;filter:blur(12px)}}
+#gift{font-size:24px;line-height:1.35}
+.btn{
+  margin-top:30px;font:inherit;font-size:18px;padding:13px 32px;min-height:48px;border:0;border-radius:26px;
+  background:var(--glow);color:#24180a;cursor:pointer;
+}
+#toast{
+  position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:7;width:max-content;max-width:84vw;
+  background:var(--snow);color:#1b2a50;font-size:18px;line-height:1.4;text-align:center;padding:15px 22px;border-radius:14px;
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;pointer-events:none;box-shadow:0 10px 40px rgba(0,0,0,.45);
+}
+#toast.show{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Январь для Дашули</h1><p id="status" aria-live="polite"></p></header>
+
+<main class="house">
+  <div class="roof" id="roof">
+    <svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="296" y="22" width="30" height="60" fill="#18213f"/><rect x="291" y="14" width="40" height="11" rx="5" fill="#eef4ff"/>
+      <path d="M200 6 L392 120 H8 Z" fill="#222d52"/>
+      <path d="M200 0 Q206 0 214 6 L398 112 Q402 122 388 120 Q374 112 362 106 Q350 108 340 94 Q322 94 312 78 Q292 78 282 61 Q262 62 252 44 Q230 46 200 20 Q170 46 148 44 Q138 62 118 61 Q108 78 88 78 Q78 94 60 94 Q50 108 38 106 Q26 112 12 120 Q-2 122 2 112 L186 6 Q194 0 200 0Z" fill="#eef4ff"/>
+    </svg>
+  </div>
+  <div class="wall" id="wall"></div>
+</main>
+
+<section class="ground" id="phrase" aria-label="Собранные буквы"></section>
+
+<div id="card" role="dialog" aria-modal="true" aria-labelledby="gift">
+  <p id="date"></p><div id="letter"></div><p id="gift"></p>
+  <button class="btn" id="close">Ура!</button>
+</div>
+<div id="toast" role="status"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<script>
+const PHRASE = decodeURIComponent(atob('JUQwJUExJTIwJUQwJTlEJUQwJTlFJUQwJTkyJUQwJUFCJUQwJTlDJTIwJUQwJTkzJUQwJTlFJUQwJTk0JUQwJTlFJUQwJTlDJTJDJTdDJUQwJTk0JUQwJTkwJUQwJUE4JUQwJUEzJUQwJTlCJUQwJUFGISU3QyVEMCU5RSVEMCVBNyVEMCU5NSVEMCU5RCVEMCVBQyUyMCVEMCU5QiVEMCVBRSVEMCU5MSVEMCU5QiVEMCVBRSUyMCVEMCVBMiVEMCU5NSVEMCU5MSVEMCVBRg=='));   // "|" = новая строка
+const LETTERS = [...PHRASE].filter(c => /[А-ЯЁ]/.test(c));
+const START = Date.UTC(2027, 0, 1) - 3 * 3600e3;         // 1 января 2027, 00:00 по Москве
+const DAY = 864e5, $ = id => document.getElementById(id);
+
+// Пробный режим: ?proba — открыты все дни, ?proba=5 — будто сегодня 5 января
+const q = new URLSearchParams(location.search), TEST = q.has('proba');
+const KEY = TEST ? 'january-proba' : 'january-2027';
+let opened = new Set();
+try { opened = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...opened])); } catch (e) {} };
+
+// Время берём у сервера, а не у телефона
+let base = null, mark = 0;
+async function sync() {
+  if (location.protocol === 'file:') { base = Date.now(); mark = performance.now(); return; }
+  try {
+    const r = await fetch(location.pathname + '?t=' + Math.random(), { method: 'HEAD', cache: 'no-store' });
+    const d = Date.parse(r.headers.get('date'));
+    if (d) { base = d + (+r.headers.get('age') || 0) * 1000; mark = performance.now(); }
+  } catch (e) {}
+}
+function today() {
+  if (TEST) return q.get('proba') === '' ? 31 : +q.get('proba');
+  return base === null ? null : Math.floor((base + performance.now() - mark - START) / DAY) + 1;
+}
+const days = n => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'день' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'дня' : 'дней');
+
+// Окна: первый этаж внизу, 31-е — на чердаке
+const wins = {};
+function addWin(n, parent) {
+  const b = document.createElement('button');
+  b.className = 'win'; b.onclick = () => tap(n);
+  wins[n] = b; parent.append(b);
+}
+for (let row = 5; row >= 0; row--) for (let c = 1; c <= 5; c++) addWin(row * 5 + c, $('wall'));
+addWin(31, $('roof'));
+
+(function garland() {
+  const colors = ['#ffd88c', '#ff7d6e', '#8fd0ff', '#a6e3a1'];
+  let dots = '';
+  for (let i = 0; i <= 20; i++) {
+    const t = (i % 5) / 5;
+    dots += `<circle cx="${i * 5}%" cy="${5 + 36 * t * (1 - t)}" r="3.2" fill="${colors[i % 4]}"/>`;
+  }
+  $('wall').insertAdjacentHTML('beforeend', `<svg class="garland" aria-hidden="true">${dots}</svg>`);
+})();
+
+function draw(fresh) {
+  const t = today();
+  for (let n = 1; n <= 31; n++) {
+    const w = wins[n], o = opened.has(n), ok = t !== null && n <= t;
+    w.className = 'win' + (o ? ' open' : ok ? ' ready' : '') + (!o && n === t ? ' today' : '');
+    w.innerHTML = o ? `<small>${n}</small>${LETTERS[n - 1]}` : n;
+    w.setAttribute('aria-label', `${n} января, ` + (o ? 'открыто, буква ' + LETTERS[n - 1] : ok ? 'можно открыть' : 'ещё закрыто'));
+  }
+  const full = opened.size === 31; let i = 0;
+  $('phrase').innerHTML = PHRASE.split('|').map(l => '<div class="line">' + [...l].map(c => {
+    if (c === ' ') return '<span class="slot gap"></span>';
+    if (!/[А-ЯЁ]/.test(c)) return full ? `<span class="slot mark">${c}</span>` : '';
+    i++;
+    return `<span class="slot${i === fresh ? ' new' : ''}">${opened.has(i) ? c : ''}</span>`;
+  }).join('') + '</div>').join('');
+
+  let s;
+  if (t === null) s = 'Сверяю дату…';
+  else if (full) s = 'Все окошки открыты';
+  else if (t < 1) s = 'Первое окошко откроется через ' + days(1 - t);
+  else {
+    const wait = Array.from({ length: Math.min(t, 31) }, (_, k) => k + 1).filter(n => !opened.has(n));
+    s = wait.includes(t) ? 'Сегодня ' + t + ' января. Окошко ждёт тебя'
+      : wait.length ? 'Есть неоткрытое окошко: ' + wait[0] + ' января'
+      : 'Следующее окошко откроется завтра';
+  }
+  if ($('status').textContent !== s) $('status').textContent = s;
+}
+
+let toastTimer;
+function toast(html) {
+  $('toast').innerHTML = html; $('toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2600);
+}
+
+let last = 0;
+async function tap(n) {
+  if (!opened.has(n)) {
+    if (!TEST) await sync();
+    const t = today();
+    if (t === null) return toast('Не получилось узнать дату.<br>Проверь интернет и нажми ещё раз');
+    if (n > t) {
+      draw(); wins[n].classList.add('no');
+      return toast(`Ещё рано.<br>Это окошко откроется ${n} января, через ${days(n - t)}`);
+    }
+    opened.add(n); save(); last = n;
+  }
+  $('date').textContent = n + ' января';
+  $('letter').textContent = LETTERS[n - 1];
+  $('gift').textContent = 'Подарок №' + n + ' ждёт тебя';
+  $('card').classList.add('show'); $('close').focus({ preventScroll: true });
+}
+$('close').onclick = () => {
+  $('card').classList.remove('show'); draw(last);
+  if (last && opened.size === 31) party(9000);
+  last = 0;
+};
+$('phrase').onclick = () => { if (opened.size === 31) party(6000); };
+
+// Звёзды, снег и салют
+const cv = $('sky'), g = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W, H, flakes = [], sparks = [], partyEnd = 0, nextShot = 0;
+function size() {
+  const r = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; g.setTransform(r, 0, 0, r, 0, 0);
+  if (!flakes.length) flakes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: .7 + Math.random() * 2, p: Math.random() * 6 }));
+}
+function party(ms) { if (!calm) { partyEnd = performance.now() + ms; nextShot = 0; } }
+let prev = 0;
+function frame(now) {
+  const dt = Math.min((now - prev) / 1000, .05); prev = now;
+  g.clearRect(0, 0, W, H); g.fillStyle = '#fff';
+  for (const f of flakes) {
+    f.y += dt * (.02 + f.r * .022); if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+    g.globalAlpha = .3 + f.r * .2; g.beginPath();
+    g.arc(f.x * W + Math.sin(now / 1800 + f.p) * 14, f.y * H, f.r, 0, 7); g.fill();
+  }
+  if (now < partyEnd && now > nextShot) {
+    nextShot = now + 420;
+    const x = W * (.15 + Math.random() * .7), y = H * (.1 + Math.random() * .4);
+    const col = ['#ffd88c', '#ff7d6e', '#8fd0ff', '#ffffff', '#ffb3d1'][Math.random() * 5 | 0];
+    for (let i = 0; i < 60; i++) {
+      const a = Math.random() * 6.3, v = 40 + Math.random() * 150;
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, col });
+    }
+  }
+  sparks = sparks.filter(s => (s.l -= dt * .6) > 0);
+  for (const s of sparks) {
+    s.vy += 55 * dt; s.vx *= .985; s.vy *= .985; s.x += s.vx * dt; s.y += s.vy * dt;
+    g.globalAlpha = s.l; g.fillStyle = s.col; g.beginPath(); g.arc(s.x, s.y, 2.3, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+  if (!calm) requestAnimationFrame(frame);
+}
+addEventListener('resize', size); size(); requestAnimationFrame(frame);
+
+draw(); sync().then(() => draw());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync().then(() => draw()); });
+setInterval(() => { if (!$('card').classList.contains('show')) draw(); }, 30000);
+</script>
+</body>
+</html>
